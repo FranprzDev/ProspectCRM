@@ -15,6 +15,8 @@ export const prospects = sqliteTable("prospects", {
   reviewsCount: integer("reviews_count"),
   pitchAngle: text("pitch_angle"),
   demoPageUrl: text("demo_page_url"),
+  contactVariant: text("contact_variant"),
+  contactedAt: integer("contacted_at"),
   notes: text("notes"),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
