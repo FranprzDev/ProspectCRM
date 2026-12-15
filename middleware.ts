@@ -10,6 +10,12 @@ const publicPaths = [
   "/favicon.ico",
 ];
 
+function isRetiredDemo(pathname: string): boolean {
+  // Todas las webs de muestra se dieron de baja (orden de Fran, 14/12/2026).
+  // El código sigue en el repo prospect-webs por si se recicla.
+  return /^\/[a-z0-9][a-z0-9-]*-web\/?$/.test(pathname);
+}
+
 function isPublicPath(pathname: string): boolean {
   if (publicPaths.includes(pathname)) return true;
   if (pathname.startsWith("/icons/")) return true;
@@ -37,6 +43,12 @@ export async function middleware(request: NextRequest) {
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",
       },
+    });
+  }
+  if (isRetiredDemo(pathname)) {
+    return new NextResponse("404", {
+      status: 404,
+      headers: { "Content-Type": "text/plain", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
     });
   }
   if (isPublicPath(pathname)) return NextResponse.next();
