@@ -99,7 +99,16 @@ export async function updateProspectFields(
 ): Promise<ProspectRow | null> {
   const existing = await findProspectById(id);
   if (existing === null) return null;
-  await updateProspect(id, input);
+  const changes: UpdateProspectInput = { ...input };
+  if (
+    changes.status === ProspectStatus.Contacted &&
+    changes.contactedAt === undefined
+  ) {
+    // Al marcar CONTACTED guardamos la fecha de envío y la variante de asunto
+    // (A/B/C) en columnas propias, para comparar sin depender de las notas.
+    changes.contactedAt = Date.now();
+  }
+  await updateProspect(id, changes);
   if (input.status !== undefined && input.status !== existing.status) {
     await insertActivity(
       id,

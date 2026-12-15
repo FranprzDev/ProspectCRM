@@ -10,6 +10,7 @@ import {
   optionalEmail,
   optionalRating,
   optionalString,
+  optionalTimestamp,
   optionalUrl,
   requiredString,
 } from "./helpers";
@@ -68,6 +69,8 @@ export interface UpdateProspectInput {
   reviewsCount?: number | null;
   pitchAngle?: string | null;
   demoPageUrl?: string | null;
+  contactVariant?: string | null;
+  contactedAt?: number | null;
   notes?: string | null;
 }
 
@@ -85,11 +88,9 @@ export function parseUpdateProspect(body: unknown): UpdateProspectInput {
   if ("mapsUrl" in data) input.mapsUrl = optionalUrl(data.mapsUrl, "El link de Maps");
   if ("websiteUrl" in data) input.websiteUrl = optionalUrl(data.websiteUrl, "La web");
   if ("status" in data) {
-    const status = enumValue(ProspectStatus, data.status, "estado");
-    if (status !== ProspectStatus.Excluded) {
-      throw new ValidationError("El agente solo puede marcar EXCLUDED");
-    }
-    input.status = status;
+    // El agente puede mover la ficha por todo el pipeline (CONTACTED incluido),
+    // no solo marcar EXCLUDED.
+    input.status = enumValue(ProspectStatus, data.status, "estado");
   }
   if ("websiteStatus" in data) {
     input.websiteStatus = enumValue(WebsiteStatus, data.websiteStatus, "estado de la web");
@@ -98,6 +99,8 @@ export function parseUpdateProspect(body: unknown): UpdateProspectInput {
   if ("reviewsCount" in data) input.reviewsCount = optionalCount(data.reviewsCount);
   if ("pitchAngle" in data) input.pitchAngle = optionalString(data.pitchAngle);
   if ("demoPageUrl" in data) input.demoPageUrl = optionalUrl(data.demoPageUrl, "La página de muestra");
+  if ("contactVariant" in data) input.contactVariant = optionalString(data.contactVariant);
+  if ("contactedAt" in data) input.contactedAt = optionalTimestamp(data.contactedAt);
   if ("notes" in data) input.notes = optionalString(data.notes);
   return input;
 }
