@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAgentToken } from "@/lib/auth/agent";
+import { agentActor, requireAgentToken } from "@/lib/auth/agent";
 import {
   deleteProspectById,
   getProspectDetail,
@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
   try {
     const input = parseUpdateProspect(await request.json());
-    const prospect = await updateProspectFields(id, input);
+    const prospect = await updateProspectFields(id, input, agentActor(request));
     if (prospect === null) return notFound();
     return NextResponse.json({ prospect });
   } catch (error) {

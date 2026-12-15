@@ -16,6 +16,8 @@ import {
   listRecentActivities,
 } from "@/lib/db/activity-repository";
 import { listEmailsByProspect } from "@/lib/db/email-repository";
+import { recordFieldChanges } from "@/lib/db/audit-repository";
+import { diffProspectFields } from "@/lib/domain/field-changes";
 import {
   countByWebsiteStatus,
   countContactEligible,
@@ -95,7 +97,8 @@ export async function deleteProspectById(id: string): Promise<boolean> {
 
 export async function updateProspectFields(
   id: string,
-  input: UpdateProspectInput
+  input: UpdateProspectInput,
+  actor = "agent"
 ): Promise<ProspectRow | null> {
   const existing = await findProspectById(id);
   if (existing === null) return null;
@@ -108,7 +111,11 @@ export async function updateProspectFields(
     // (A/B/C) en columnas propias, para comparar sin depender de las notas.
     changes.contactedAt = Date.now();
   }
+  // Auditoría campo por campo: se calcula contra la fila previa, así queda
+  // registrado el valor viejo y el nuevo aunque el PATCH traiga varios campos.
+  const fieldChanges = diffProspectFields(existing, changes);
   await updateProspect(id, changes);
+  await recordFieldChanges(id, actor, fieldChanges);
   if (input.status !== undefined && input.status !== existing.status) {
     await insertActivity(
       id,
