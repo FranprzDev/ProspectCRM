@@ -26,7 +26,9 @@ export async function middleware(request: NextRequest) {
     pathname === "/786-barbershop-web" ||
     pathname === "/786-barbershop-web/" ||
     pathname === "/clinical-veterinary-medication-arlequin-web" ||
-    pathname === "/clinical-veterinary-medication-arlequin-web/"
+    pathname === "/clinical-veterinary-medication-arlequin-web/" ||
+    pathname === "/phoneup-tuc-web" ||
+    pathname === "/phoneup-tuc-web/"
   ) {
     return new NextResponse("404", {
       status: 404,
