@@ -46,6 +46,25 @@ export const activities = sqliteTable("activities", {
   createdAt: integer("created_at").notNull(),
 });
 
+/**
+ * Un renglón por campo modificado en un PATCH: qué cambió, de qué a qué,
+ * quién lo hizo y cuándo. `activities` sigue siendo el log legible; esta tabla
+ * es la que permite auditar sin depender de lo que cada agente declara.
+ */
+export const prospectFieldChanges = sqliteTable("prospect_field_changes", {
+  id: text("id").primaryKey(),
+  prospectId: text("prospect_id")
+    .notNull()
+    .references(() => prospects.id, { onDelete: "cascade" }),
+  field: text("field").notNull(),
+  oldValue: text("old_value"),
+  newValue: text("new_value"),
+  actor: text("actor").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export type ProspectFieldChangeRow = typeof prospectFieldChanges.$inferSelect;
+
 export const loginAttempts = sqliteTable("login_attempts", {
   id: text("id").primaryKey(),
   ip: text("ip").notNull(),
